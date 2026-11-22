@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrainBattle — Admin panel</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span>✦</span> BrainBattle</a>
+      <p class="eyebrow">BOSHQARUV PANELI</p>
+      <nav class="side-nav" aria-label="Admin navigatsiya">
+        <button class="nav-item active" data-view="overview">◫ <span>Umumiy ko‘rinish</span></button>
+        <button class="nav-item" data-view="tests">☷ <span>Testlar</span></button>
+        <button class="nav-item" data-view="results">◒ <span>Natijalar</span></button>
+        <button class="nav-item" data-view="students">♙ <span>O‘quvchilar</span></button>
+      </nav>
+      <div class="sidebar-bottom"><button class="muted-btn" id="reset-data">↻ Demo ma’lumotlarni tiklash</button><a href="index.html">← Saytga qaytish</a></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar"><div><p class="eyebrow">18-NOYABR, 2026</p><h1 id="page-title">Umumiy ko‘rinish</h1></div><div class="admin-user"><span class="avatar">AD</span><span>Admin<br><small>Administrator</small></span><button id="theme-toggle" title="Mavzuni almashtirish">☼</button></div></header>
+
+      <section class="view active" id="overview-view">
+        <div class="welcome"><div><p class="eyebrow">Xush kelibsiz, Admin 👋</p><h2>Bugungi natijalarni boshqaring.</h2><p>Testlarni yarating, savollarni tahrirlang va o‘quvchilar natijasini kuzating.</p></div><button class="primary-btn" data-open-test>+ Yangi test yaratish</button></div>
+        <div class="stats-grid"><article class="stat-card"><span class="stat-icon purple">☷</span><div><strong id="stat-tests">0</strong><small>Jami testlar</small></div><em>+12% oy davomida</em></article><article class="stat-card"><span class="stat-icon green">♙</span><div><strong id="stat-students">0</strong><small>Faol o‘quvchilar</small></div><em>+8% bu hafta</em></article><article class="stat-card"><span class="stat-icon orange">◒</span><div><strong id="stat-attempts">0</strong><small>Topshirilgan testlar</small></div><em>+24% bu hafta</em></article><article class="stat-card"><span class="stat-icon blue">★</span><div><strong id="stat-average">0%</strong><small>O‘rtacha natija</small></div><em>Yaxshi ko‘rsatkich</em></article></div>
+        <div class="two-columns"><section class="panel"><div class="panel-heading"><div><p class="eyebrow">SO‘NGGI FAOLLIK</p><h3>Oxirgi natijalar</h3></div><button class="text-btn" data-view-link="results">Barchasini ko‘rish →</button></div><div id="recent-results"></div></section><section class="panel"><div class="panel-heading"><div><p class="eyebrow">TEZKOR AMALLAR</p><h3>Boshqaruv</h3></div></div><div class="quick-actions"><button data-open-test><b>＋</b><span><strong>Yangi test</strong><small>Noldan test yarating</small></span></button><button data-view-link="tests"><b>☷</b><span><strong>Testlarni boshqarish</strong><small>Mavjud testlarni ko‘ring</small></span></button><button data-view-link="results"><b>↗</b><span><strong>Hisobotni ko‘rish</strong><small>Natijalarni tahlil qiling</small></span></button></div></section></div>
+      </section>
+
+      <section class="view" id="tests-view"><div class="section-heading"><div><p class="eyebrow">KONTENT BOSHQARUVI</p><h2>Barcha testlar</h2><p>Testlar, savollar va baholash sozlamalarini boshqaring.</p></div><button class="primary-btn" data-open-test>+ Yangi test</button></div><div class="toolbar"><label class="search">⌕<input id="test-search" placeholder="Test qidirish..." /></label><select id="subject-filter"><option value="all">Barcha fanlar</option><option>Matematika</option><option>Fizika</option><option>Kimyo</option><option>Ingliz tili</option></select><select id="status-filter"><option value="all">Barcha holat</option><option value="active">Faol</option><option value="draft">Qoralama</option></select></div><div class="test-grid" id="test-grid"></div></section>
+
+      <section class="view" id="results-view"><div class="section-heading"><div><p class="eyebrow">ANALITIKA</p><h2>Test natijalari</h2><p>O‘quvchilar faoliyati va o‘zlashtirish ko‘rsatkichlari.</p></div><button class="outline-btn" id="export-results">↓ CSV yuklab olish</button></div><div class="panel table-panel"><div class="toolbar"><label class="search">⌕<input id="result-search" placeholder="O‘quvchi yoki test qidirish..." /></label><select id="result-filter"><option value="all">Barcha natijalar</option><option value="high">80% dan yuqori</option><option value="low">80% dan past</option></select></div><div class="table-wrap"><table><thead><tr><th>O‘quvchi</th><th>Test</th><th>Natija</th><th>Ball</th><th>Sana</th><th></th></tr></thead><tbody id="results-table"></tbody></table></div></div></section>
+
+      <section class="view" id="students-view"><div class="section-heading"><div><p class="eyebrow">FOYDALANUVCHILAR</p><h2>O‘quvchilar</h2><p>Ro‘yxatdan o‘tgan o‘quvchilar va ularning faolligi.</p></div></div><div class="panel table-panel"><div class="toolbar"><label class="search">⌕<input id="student-search" placeholder="O‘quvchi qidirish..." /></label></div><div class="table-wrap"><table><thead><tr><th>O‘quvchi</th><th>Maktab</th><th>Topshiriqlar</th><th>O‘rtacha</th><th>Holat</th></tr></thead><tbody id="students-table"></tbody></table></div></div></section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="test-modal" aria-hidden="true"><div class="modal"><div class="modal-head"><div><p class="eyebrow" id="modal-kicker">TEST TAHRIRLASH</p><h2 id="modal-title">Yangi test yaratish</h2></div><button class="close-btn" id="close-modal">×</button></div><form id="test-form"><input type="hidden" id="test-id" /><div class="form-grid"><label>Test nomi<input id="test-name" required placeholder="Masalan: 8-sinf matematika" /></label><label>Fan<select id="test-subject" required><option>Matematika</option><option>Fizika</option><option>Kimyo</option><option>Ingliz tili</option></select></label><label>Sinfi<input id="test-grade" required placeholder="8-sinf" /></label><label>Vaqt (daqiqa)<input id="test-time" type="number" min="1" value="20" required /></label></div><div class="questions-head"><div><p class="eyebrow">SAVOLLAR</p><h3>Test savollari</h3></div><button type="button" class="outline-btn" id="add-question">+ Savol qo‘shish</button></div><div id="question-list"></div><div class="modal-actions"><button type="button" class="outline-btn" id="cancel-modal">Bekor qilish</button><button class="primary-btn" type="submit">Saqlash</button></div></form></div></div>
+  <div class="toast" id="toast"></div>
+  <script src="admin.js"></script>
+  <script src="trial.js"></script>
+</body>
+</html>

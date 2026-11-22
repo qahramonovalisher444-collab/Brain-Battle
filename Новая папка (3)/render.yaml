@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: brainbattle-api
+    runtime: python
+    buildCommand: pip install -r requirements.txt && python manage.py migrate && python manage.py seed_tests && python manage.py collectstatic --noinput
+    startCommand: gunicorn brainbattle_backend.wsgi:application
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: brainbattle-db
+          property: connectionString
+databases:
+  - name: brainbattle-db
+    databaseName: brainbattle
+    user: brainbattle

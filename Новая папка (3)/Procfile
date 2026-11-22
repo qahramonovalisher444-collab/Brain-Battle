@@ -1,0 +1,1 @@
+web: gunicorn brainbattle_backend.wsgi:application

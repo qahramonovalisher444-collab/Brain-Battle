@@ -82,3 +82,4 @@ class Challenge(models.Model):
     creator_score = models.PositiveIntegerField(null=True, blank=True)
     opponent_score = models.PositiveIntegerField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    started_at = models.DateTimeField(null=True, blank=True)

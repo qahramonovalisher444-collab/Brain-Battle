@@ -18,6 +18,11 @@ class ChallengeTests(TestCase):
         response = self.client.post('/api/challenges/', {'test': self.test.id}, format='json')
         self.assertEqual(response.status_code, 201)
         url = f"/api/challenges/{response.data['code']}/"
+        self.assertEqual(self.client.post(url, {'answers': {}}, format='json').status_code, 400)
+        self.client.force_authenticate(self.friend)
+        response = self.client.post(url + 'join/', {}, format='json')
+        self.assertIsNotNone(response.data['started_at'])
+        self.client.force_authenticate(self.creator)
         response = self.client.post(url, {'answers': {str(self.question.id): 'B'}}, format='json')
         self.assertEqual(response.data['creator_score'], 10)
         self.assertEqual(self.client.post(url, {'answers': {}}, format='json').status_code, 400)

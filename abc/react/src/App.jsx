@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, asList } from './api.js';
 
 const SUBJECTS = [
@@ -39,10 +39,12 @@ function App() {
   const [challenge, setChallenge] = useState(null);
   const [challengeError, setChallengeError] = useState('');
   const [playingChallenge, setPlayingChallenge] = useState(false);
+  const startedChallenge = useRef(null);
   const [copied, setCopied] = useState(false);
   const challengeCode = new URLSearchParams(window.location.search).get('challenge');
 
   useEffect(() => {
+    startedChallenge.current = null;
     setChallenge(null);
     if (!token || !challengeCode) return;
     let active = true;
@@ -60,6 +62,13 @@ function App() {
     refreshChallenge();
     return () => { active = false; window.clearTimeout(timer); };
   }, [token, challengeCode]);
+
+  useEffect(() => {
+    if (challenge?.started_at && challenge.is_participant && challenge.your_score === null && startedChallenge.current !== challenge.code) {
+      startedChallenge.current = challenge.code;
+      startTest(challenge.test, true, challenge.remaining_seconds);
+    }
+  }, [challenge]);
 
   useEffect(() => {
     let active = true;
@@ -146,7 +155,7 @@ function App() {
     }
   }
 
-  async function startTest(test, isChallenge = false) {
+  async function startTest(test, isChallenge = false, remainingSeconds = null) {
     setPlayingChallenge(isChallenge);
     setQuizError('');
     setAttempt(null);
@@ -158,7 +167,7 @@ function App() {
       setActiveTest(detail);
       setQuestionIndex(0);
       setAnswers({});
-      setSecondsLeft((detail.duration_minutes || 20) * 60);
+      setSecondsLeft(isChallenge ? Math.max(0, remainingSeconds ?? 0) : (detail.duration_minutes || 20) * 60);
       setQuizPhase('answering');
     } catch (error) {
       setQuizError(error.message);
@@ -171,6 +180,13 @@ function App() {
     try {
       const data = await api('/challenges/', { method: 'POST', token, body: JSON.stringify({ test: test.id }) });
       window.location.href = `${window.location.pathname}?challenge=${data.code}#duel`;
+    } catch (error) { setChallengeError(error.message); }
+  }
+
+  async function joinChallenge() {
+    try {
+      setChallenge(await api(`/challenges/${challenge.code}/join/`, { method: 'POST', token }));
+      setChallengeError('');
     } catch (error) { setChallengeError(error.message); }
   }
 
@@ -275,11 +291,12 @@ function App() {
           {!token ? <><p>Taklifni ochish uchun hisobingizga kiring yoki ro‘yxatdan o‘ting.</p><button className="primary-btn" onClick={() => setAuthMode('login')}>Kirish</button> <button className="outline-btn" onClick={() => setAuthMode('register')}>Ro‘yxatdan o‘tish</button></> : challengeError ? <p role="alert">{challengeError}</p> : challenge ? <>
             <h2>{challenge.test.title}</h2>
             <p>{challenge.creator}: {challenge.creator_score ?? 'kutilmoqda'} · {challenge.opponent || 'Do‘stingiz'}: {challenge.opponent_score ?? 'kutilmoqda'}</p>
-            <p>Natijalar avtomatik yangilanadi. Har bir o‘yinchi testni o‘zi boshlaydi.</p>
+            <p>{challenge.started_at ? 'Bellashuv boshlandi. Natijalar avtomatik yangilanadi.' : 'Do‘stingiz qo‘shilganda test ikkala o‘yinchi uchun boshlanadi.'}</p>
             <label>Taklif havolasi<input readOnly value={window.location.href.split('#')[0]} onFocus={(event) => event.target.select()} /></label>
             <button className="outline-btn" onClick={async () => { try { await navigator.clipboard.writeText(window.location.href.split('#')[0]); setCopied(true); } catch { setCopied(false); } }}>{copied ? 'Havola nusxalandi' : 'Havolani nusxalash'}</button>{' '}
             {challenge.creator_score !== null && challenge.opponent_score !== null && <p><strong>{challenge.creator_score === challenge.opponent_score ? 'Durrang!' : `${challenge.creator_score > challenge.opponent_score ? challenge.creator : challenge.opponent} g‘olib!`}</strong></p>}
-            {challenge.your_score === null && <button className="primary-btn" onClick={() => startTest(challenge.test, true)}>Bellashuvni boshlash →</button>}
+            {!challenge.is_participant && <button className="primary-btn" onClick={joinChallenge}>Bellashuvga qo‘shilish →</button>}
+            {challenge.is_participant && !challenge.started_at && <p>Do‘stingizni kutyapmiz…</p>}
             {challenge.your_score !== null && <button className="outline-btn" onClick={() => window.location.reload()}>Natijani yangilash</button>}
           </> : <p>Taklif yuklanmoqda…</p>}
         </section>}

@@ -6,6 +6,7 @@ from rest_framework.authtoken.models import Token
 from django.contrib.auth.models import User
 from django.utils.crypto import get_random_string
 from django.db import transaction
+from django.utils import timezone
 from .models import School, Test, TestAttempt, Team, Certificate, Challenge
 from .serializers import SchoolSerializer, TestSerializer, TestDetailSerializer, AttemptSerializer, TeamSerializer, CertificateSerializer, RegisterSerializer
 
@@ -88,6 +89,9 @@ def challenge_data(challenge, user):
         'creator_score': challenge.creator_score,
         'opponent_score': challenge.opponent_score,
         'your_score': challenge.creator_score if challenge.creator_id == user.id else challenge.opponent_score,
+        'is_participant': user.id in (challenge.creator_id, challenge.opponent_id),
+        'started_at': challenge.started_at,
+        'remaining_seconds': max(0, int(challenge.test.duration_minutes * 60 - (timezone.now() - challenge.started_at).total_seconds())) if challenge.started_at else None,
     }
 
 @api_view(['POST'])
@@ -106,12 +110,16 @@ def create_challenge(request):
 @permission_classes([IsAuthenticated])
 def challenge_detail(request, code):
     with transaction.atomic():
-        challenge = Challenge.objects.select_for_update().select_related('test', 'creator', 'opponent').filter(code=code).first()
+        challenge = Challenge.objects.select_for_update().select_related('test', 'creator').filter(code=code).first()
         if not challenge:
             return Response({'detail': 'Taklif topilmadi.'}, status=404)
         if request.user.id != challenge.creator_id and challenge.opponent_id not in (None, request.user.id):
             return Response({'detail': 'Bu bellashuvda allaqachon ikki o‘yinchi bor.'}, status=403)
         if request.method == 'POST':
+            if not challenge.started_at:
+                return Response({'detail': 'Bellashuv hali boshlanmadi.'}, status=400)
+            if (timezone.now() - challenge.started_at).total_seconds() > challenge.test.duration_minutes * 60 + 15:
+                return Response({'detail': 'Bellashuv vaqti tugagan.'}, status=400)
             answers = request.data.get('answers')
             if not isinstance(answers, dict):
                 return Response({'detail': 'Javoblar noto‘g‘ri formatda.'}, status=400)
@@ -124,4 +132,21 @@ def challenge_detail(request, code):
             score = sum(q.points for q in questions if answers.get(str(q.id)) == q.correct_option)
             setattr(challenge, score_field, score)
             challenge.save()
+        return Response(challenge_data(challenge, request.user))
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def join_challenge(request, code):
+    with transaction.atomic():
+        challenge = Challenge.objects.select_for_update().select_related('test', 'creator').filter(code=code).first()
+        if not challenge:
+            return Response({'detail': 'Taklif topilmadi.'}, status=404)
+        if request.user.id == challenge.creator_id:
+            return Response(challenge_data(challenge, request.user))
+        if challenge.opponent_id and challenge.opponent_id != request.user.id:
+            return Response({'detail': 'Bu bellashuvda allaqachon ikki o‘yinchi bor.'}, status=403)
+        if not challenge.opponent_id:
+            challenge.opponent = request.user
+            challenge.started_at = timezone.now()
+            challenge.save(update_fields=['opponent', 'started_at'])
         return Response(challenge_data(challenge, request.user))

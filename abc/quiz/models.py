@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
+import uuid
 
 class School(models.Model):
     name = models.CharField(max_length=160)
@@ -14,7 +15,7 @@ class School(models.Model):
         return self.name
 
 class Test(models.Model):
-    SUBJECTS = [('matematika', 'Matematika'), ('fizika', 'Fizika'), ('kimyo', 'Kimyo'), ('ingliz_tili', 'Ingliz tili')]
+    SUBJECTS = [('matematika', 'Matematika'), ('fizika', 'Fizika'), ('kimyo', 'Kimyo'), ('ingliz_tili', 'Ingliz tili'), ('it', 'IT')]
     title = models.CharField(max_length=180)
     subject = models.CharField(max_length=30, choices=SUBJECTS)
     grade = models.PositiveSmallIntegerField()
@@ -72,3 +73,12 @@ class Certificate(models.Model):
 
     def __str__(self):
         return f'{self.student.username} · {self.code}'
+
+class Challenge(models.Model):
+    code = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    test = models.ForeignKey(Test, on_delete=models.CASCADE)
+    creator = models.ForeignKey(User, related_name='created_challenges', on_delete=models.CASCADE)
+    opponent = models.ForeignKey(User, related_name='joined_challenges', null=True, blank=True, on_delete=models.CASCADE)
+    creator_score = models.PositiveIntegerField(null=True, blank=True)
+    opponent_score = models.PositiveIntegerField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)

@@ -5,3 +5,7 @@ __pycache__/
 venv/
 staticfiles/
 .env
+node_modules/
+dist/
+node-runtime.zip
+node-v*-win-x64/

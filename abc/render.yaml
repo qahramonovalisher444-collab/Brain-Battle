@@ -2,6 +2,7 @@ services:
   - type: web
     name: brainbattle-api
     runtime: python
+    rootDir: abc
     buildCommand: pip install -r requirements.txt && python manage.py migrate && python manage.py seed_tests && python manage.py collectstatic --noinput
     startCommand: gunicorn brainbattle_backend.wsgi:application
     envVars:
@@ -13,6 +14,18 @@ services:
         fromDatabase:
           name: brainbattle-db
           property: connectionString
+  - type: web
+    name: brainbattle-frontend
+    runtime: static
+    rootDir: abc
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          name: brainbattle-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
 databases:
   - name: brainbattle-db
     databaseName: brainbattle

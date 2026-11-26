@@ -55,5 +55,10 @@ class RegisterSerializer(serializers.Serializer):
     first_name = serializers.CharField(max_length=80, required=False, allow_blank=True)
     last_name = serializers.CharField(max_length=80, required=False, allow_blank=True)
 
+    def validate_username(self, value):
+        if User.objects.filter(username__iexact=value).exists():
+            raise serializers.ValidationError('Bu foydalanuvchi nomi band.')
+        return value
+
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)
